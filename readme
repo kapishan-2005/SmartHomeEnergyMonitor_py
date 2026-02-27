@@ -1,0 +1,212 @@
+#  Smart Home Energy Monitor 
+
+A simple CLI (Command Line Interface) based Python application that helps you track household appliance energy usage and predict your monthly electricity costs.
+
+---
+
+## Project Structure
+
+smart_home_energy_monitor/
+│
+├── main.py              → Main program (menus and all features)
+├── energy_math.py       → Math formulas module (calculations)
+├── appliances.txt       → Pre-loaded list of 20 common appliances
+├── energy_costs.txt     → Generated after running Cost Calculator
+├── monthly_forecast.txt → Generated after running Monthly Forecast
+└── README.md            → This file
+
+## Main Menu Options
+
+```
+=============================================
+   SMART HOME ENERGY MONITOR  
+=============================================
+  1. View all appliances
+  2. Add a new appliance
+  3. Delete an appliance
+  4. Find high-usage appliances
+  5. Calculate & save energy costs
+  6. Get efficiency suggestions
+  7. Generate monthly forecast by room
+  8. Exit
+=============================================
+```
+
+---
+
+##  Features Explained
+
+### 1. View All Appliances
+Displays a formatted table of all appliances currently in the system including their ID, name, wattage, hours used per day, and room location.
+
+---
+
+### 2. Add a New Appliance
+Manually add a new appliance by entering:
+- Appliance name (e.g., TV)
+- Wattage (e.g., 100)
+- Average hours used per day (e.g., 5)
+- Room location (e.g., Living Room)
+
+---
+
+### 3. Delete an Appliance
+Remove an appliance from the system by entering its Device ID.
+
+---
+
+### 4. Find High-Usage Appliances
+Enter a kWh threshold value. The program will loop through all devices and show only the appliances that exceed that threshold per day.
+
+Example:
+```
+Enter kWh threshold per day: 1.0
+→ Shows all devices using more than 1.0 kWh/day
+```
+
+---
+
+### 5. Calculate & Save Energy Costs
+Enter the current price per kWh (check your electricity bill). The program will calculate and display:
+- Daily cost for each device
+- Weekly cost for each device
+- Monthly cost for each device
+- Grand total for the entire household
+
+Results are automatically saved to **energy_costs.txt**
+
+---
+
+### 6. Get Efficiency Suggestions
+Analyzes all appliances and gives smart suggestions based on these rules:
+
+| Rule | Suggestion |
+|------|-----------|
+| Running more than 12 hrs/day | Enable Power Saving Mode |
+| Wattage greater than 2000W | Consider energy-efficient model |
+| Monthly cost above $15 | Flagged as expensive device |
+| Low wattage but plugged in 8+ hrs | Unplug to avoid vampire power |
+
+---
+
+### 7. Generate Monthly Forecast by Room
+Groups all appliances by room and calculates the total expected monthly electricity cost per room. Saves a formatted table to **monthly_forecast.txt**
+
+Example output:
+```
+=======================================================
+       SMART HOME MONTHLY ELECTRICITY FORECAST
+=======================================================
+  Price per kWh: $0.1200
+  Forecast period: 30 days
+=======================================================
+  Room                      Devices Monthly Cost
+  -----------------------------------------------
+  Bathroom                        3 $      45.25
+  Bedroom                         5 $      31.97
+  Kitchen                         5 $      30.24
+  Laundry Room                    2 $      12.60
+  Living Room                     5 $      49.00
+  -----------------------------------------------
+  GRAND TOTAL                    20 $     169.06
+=======================================================
+```
+
+---
+
+## appliances.txt Format
+
+The file is pre-loaded with 20 common household appliances. You can add more by editing the file directly.
+
+**Format:** `name, wattage, avg_hours_per_day, room_location`
+
+```
+# Lines starting with # are comments and will be skipped
+Refrigerator,150,24,Kitchen
+TV,100,5,Living Room
+Washing Machine,500,1,Laundry Room
+```
+
+**Rules:**
+- Wattage must be greater than 0
+- Hours must be between 0 and 24
+- Each line must have exactly 4 fields separated by commas
+
+---
+
+## Energy Formulas Used
+
+All formulas are kept in `energy_math.py`:
+
+| Formula | Calculation |
+|---------|------------|
+| Daily kWh | (Wattage ÷ 1000) × Hours per day |
+| Weekly kWh | Daily kWh × 7 |
+| Monthly kWh | Daily kWh × 30 |
+| Daily Cost | Daily kWh × Price per kWh |
+| Weekly Cost | Weekly kWh × Price per kWh |
+| Monthly Cost | Monthly kWh × Price per kWh |
+
+**Example:**
+- A 1500W Air Conditioner running 8 hours/day
+- Daily kWh = (1500 ÷ 1000) × 8 = **12 kWh**
+- Monthly kWh = 12 × 30 = **360 kWh**
+- Monthly Cost at $0.12 = 360 × 0.12 = **$43.20**
+
+---
+
+## Error Handling
+
+The program handles the following errors gracefully without crashing:
+
+| Error | How it's handled |
+|-------|-----------------|
+| Negative wattage or hours | Shows error message and asks again |
+| Zero wattage | Shows error message and asks again |
+| Hours greater than 24 | Shows error message and asks again |
+| Text entered instead of number | Shows error message and asks again |
+| Empty name or room field | Shows error message and asks again |
+| appliances.txt not found | Shows warning and starts with empty list |
+| Bad format in appliances.txt | Skips that line and shows warning |
+| File write error | Shows error message instead of crashing |
+
+---
+
+## Output Files
+
+| File | When Created | Contents |
+|------|-------------|----------|
+| `energy_costs.txt` | After running option 5 | Full cost table for all devices |
+| `monthly_forecast.txt` | After running option 7 | Room-wise monthly cost table |
+
+---
+
+## Tips
+
+- Always run the program from inside the project folder
+- Your `appliances.txt` is loaded automatically on startup
+- You can edit `appliances.txt` directly to add or remove appliances before running
+- The `energy_math.py` file contains only formulas — do not delete it or the program will not work
+- The `__pycache__` folder is created automatically by Python — you can safely ignore it
+
+---
+
+## Module Overview
+
+### main.py
+Contains all the user-facing features:
+- Menu display and navigation
+- Adding, viewing, deleting appliances
+- Calling math functions from energy_math.py
+- Saving results to files
+- Input validation and error handling
+
+### energy_math.py
+Contains only pure math functions:
+- `calculate_daily_kwh()`
+- `calculate_weekly_kwh()`
+- `calculate_monthly_kwh()`
+- `calculate_daily_cost()`
+- `calculate_weekly_cost()`
+- `calculate_monthly_cost()`
+- `is_high_usage()`
